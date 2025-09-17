@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head> 
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>Bahía Supermarket</title> 
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet"> 
+    <link rel="icon" type="image/x-icon" href="imagen_sorteo/no-image-color.png"> 
+    <link rel="preconnect" href="https://fonts.googleapis.com"> 
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+
+    <style>
+        body {
+            background: url('fondo.jpg') no-repeat center center fixed;
+            background-size: cover;
+            background-color: #1E40AF;
+        }
+        .container {
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 50px;
+        }
+        .spinner {
+            display: none;
+            margin: 20px auto;
+            border: 16px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 16px solid #3498db;
+            width: 120px;
+            height: 120px;
+            animation: spin 2s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .logo-spinner {
+            animation: spin 2s linear infinite;
+        }
+        .blinking {
+            animation: blinkingText 1.5s infinite;
+        }
+        @keyframes blinkingText {
+            0% { opacity: 1; }
+            50% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container text-center"> 
+        <img src="imagen_sorteo/no-image-color.png" alt="Logo de la Empresa" class="img-fluid my-4" id="logo"> 
+        <h1 class="my-4 blinking">BAHIASUPERMARKET</h1>         
+        <button id="startButton" class="btn btn-primary" disabled>Iniciar Sorteo</button> 
+        <div class="spinner" id="spinner"></div> 
+        <div id="winner" class="mt-4"></div> 
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Spinner del logo al cargar la página 
+            $('#logo').addClass('logo-spinner');
+            setTimeout(function() { 
+                $('#logo').removeClass('logo-spinner'); 
+                $('#startButton').prop('disabled', false); 
+            }, 3000); // 3 segundos de animación
+
+            // Hacer que el logo gire cada 10 segundos
+            setInterval(function() {
+                $('#logo').addClass('logo-spinner');
+                setTimeout(function() {
+                    $('#logo').removeClass('logo-spinner');
+                }, 2000); // 2 segundos de animación
+            }, 5000); // 10 segundos de intervalo
+
+            $('#startButton').click(function() {
+                $('#spinner').show();
+                $('#winner').text('');
+
+                $.ajax({
+                    url: 'sorteo.php',
+                    method: 'GET',
+                    success: function(data) {
+                        $('#spinner').hide();
+                        $('#winner').html('<h2>Ganador: ' + data.nombre + '</h2><p>Cédula: ' + data.cedula + '</p><p>Gerencia: ' + data.gerencia + '</p>');
+                    },
+                    error: function() {
+                        $('#spinner').hide();
+                        $('#winner').text('Error al realizar el sorteo.');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
